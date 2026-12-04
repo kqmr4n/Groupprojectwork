@@ -1,0 +1,8 @@
+# Maven compiled output (never commit this to GitHub)
+target/
+
+# IDE & OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
