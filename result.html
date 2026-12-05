@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<!--
+  Owner: Nihad (Frontend Result Page)
+  Purpose: Costway personalized travel plan page with top navbar, Subscriptions modal,
+  and left & right vertical ad strips.
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Costway - Trip to ' + ${plan.destinationName}">Costway - Your Travel Plan</title>
+    <link rel="stylesheet" th:href="@{/style.css?v=5}">
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a th:href="@{/}" class="brand-logo">
+            <span class="brand-icon">&#9992;</span>
+            <span class="brand-name">Costway</span>
+        </a>
+        <div class="nav-actions">
+            <button type="button" class="btn-nav-light" onclick="window.print()">Print / Save PDF</button>
+            <button type="button" class="btn-subscriptions" onclick="openSubscriptionsModal()">
+                &#11088; Subscriptions
+            </button>
+        </div>
+    </div>
+</nav>
+
+<div class="site-shell">
+    <!-- Left Vertical Ad Strip -->
+    <aside class="ad-column">
+        <div class="ad-tall-card ad-cta-left">
+            <span class="ad-label">Advertise Here</span>
+            <h3>If you want to make ads, you can use our website!</h3>
+            <p>Feature your hotel, airline, or local tour right next to Costway itineraries.</p>
+            <button type="button" class="btn-ad" onclick="alert('Contact Costway Ads: ads@costway.travel')">
+                Place Your Ad
+            </button>
+        </div>
+
+        <div class="ad-tall-card ad-partner-blue">
+            <span class="ad-label">Sponsored</span>
+            <h4>Airport Transfer Deals</h4>
+            <p th:text="'Private pickup in ' + ${plan.destinationName} + ' with 15% off for Costway users.'">Airport pickup deals</p>
+            <span class="ad-link">Reserve Ride &rarr;</span>
+        </div>
+    </aside>
+
+    <!-- Center Result Content -->
+    <main class="center-content">
+        <div class="top-bar">
+            <a th:href="@{/}" class="btn-secondary">&larr; Plan Another Trip</a>
+            <span class="source-pill" th:text="'Engine: ' + ${plan.generationSource}">Smart Engine</span>
+        </div>
+
+        <!-- Destination Hero Summary -->
+        <section class="card summary-card">
+            <div class="summary-header">
+                <div>
+                    <span class="badge" th:text="${plan.budgetTier} + ' Plan'">Mid-Range Plan</span>
+                    <div class="route-pill" th:text="${plan.origin} + ' &rarr; ' + ${plan.destinationName} + ', ' + ${plan.destinationCountry}">
+                        Moscow, Russia &rarr; Baku, Azerbaijan
+                    </div>
+                    <h1 th:text="${plan.destinationName} + ', ' + ${plan.destinationCountry}">Baku, Azerbaijan</h1>
+                </div>
+                <div class="trip-meta">
+                    <div><strong>From:</strong> <span th:text="${plan.origin}">Moscow</span></div>
+                    <div><strong>Duration:</strong> <span th:text="${request.days} + ' Days'">4 Days</span></div>
+                    <div><strong>Total Budget:</strong>
+                        <span th:text="${plan.currencySymbol} + ${#numbers.formatDecimal(request.budget, 0, 0)} + ' (' + ${plan.currency} + ')'">$1000</span>
+                    </div>
+                </div>
+            </div>
+            <p class="summary-text" th:text="${plan.summary}">Personalized destination summary...</p>
+
+            <!-- Estimated Budget Breakdown -->
+            <div class="budget-grid">
+                <div class="budget-box budget-blue">
+                    <span class="budget-label">Est. Hotels (50%)</span>
+                    <strong class="budget-value" th:text="${plan.currencySymbol} + ${#numbers.formatDecimal(plan.estimatedHotelCost, 0, 0)}">$500</strong>
+                </div>
+                <div class="budget-box budget-teal">
+                    <span class="budget-label">Est. Food (30%)</span>
+                    <strong class="budget-value" th:text="${plan.currencySymbol} + ${#numbers.formatDecimal(plan.estimatedFoodCost, 0, 0)}">$300</strong>
+                </div>
+                <div class="budget-box budget-purple">
+                    <span class="budget-label">Activities &amp; Local Travel (20%)</span>
+                    <strong class="budget-value" th:text="${plan.currencySymbol} + ${#numbers.formatDecimal(plan.estimatedActivityCost, 0, 0)}">$200</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommended Hotels -->
+        <section class="section-block">
+            <h2 class="section-title">Recommended Hotels</h2>
+            <div class="cards-grid">
+                <div class="card item-card accent-blue" th:each="hotel : ${plan.hotels}">
+                    <div class="item-header">
+                        <span class="item-category" th:text="${hotel.category}">Hotel</span>
+                        <span class="item-price" th:text="${hotel.priceInfo}">$120/night</span>
+                    </div>
+                    <h3 th:text="${hotel.name}">Hotel Name</h3>
+                    <p th:text="${hotel.description}">Hotel description</p>
+                    <div class="partner-row">
+                        <span class="affiliate-tag">Costway Partner Deal &bull; Book &amp; Save</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommended Restaurants -->
+        <section class="section-block">
+            <h2 class="section-title">Recommended Restaurants</h2>
+            <div class="cards-grid">
+                <div class="card item-card accent-teal" th:each="rest : ${plan.restaurants}">
+                    <div class="item-header">
+                        <span class="item-category cat-teal" th:text="${rest.category}">Cuisine</span>
+                        <span class="item-price" th:text="${rest.priceInfo}">$20/meal</span>
+                    </div>
+                    <h3 th:text="${rest.name}">Restaurant Name</h3>
+                    <p th:text="${rest.description}">Restaurant description</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Must-Visit Places -->
+        <section class="section-block">
+            <h2 class="section-title">Must-Visit Places</h2>
+            <div class="cards-grid">
+                <div class="card item-card accent-purple" th:each="place : ${plan.mustVisitPlaces}">
+                    <div class="item-header">
+                        <span class="item-category cat-purple" th:text="${place.category}">Attraction</span>
+                        <span class="item-price" th:text="${place.priceInfo}">Free</span>
+                    </div>
+                    <h3 th:text="${place.name}">Place Name</h3>
+                    <p th:text="${place.description}">Place description</p>
+                    <div class="partner-row">
+                        <span class="affiliate-tag">Skip-the-Line Partner Ticket</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Day-by-Day Itinerary -->
+        <section class="section-block">
+            <h2 class="section-title">Your Day-by-Day Itinerary</h2>
+            <div class="card itinerary-card">
+                <ul class="itinerary-list">
+                    <li th:each="dayPlan : ${plan.dailyItinerary}" th:text="${dayPlan}">Day 1: ...</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- Right Vertical Ad Strip -->
+    <aside class="ad-column">
+        <div class="ad-tall-card ad-cta-right">
+            <span class="ad-label">Partner With Us</span>
+            <h3>If you want to make ads, you can use our website!</h3>
+            <p>Promote your local tours, hotels, or restaurants on Costway.</p>
+            <button type="button" class="btn-ad" onclick="alert('Contact Costway Ads: ads@costway.travel')">
+                Advertise Now
+            </button>
+        </div>
+
+        <div class="ad-tall-card ad-partner-purple">
+            <span class="ad-label">Sponsored</span>
+            <h4>SafeTrip Insurance</h4>
+            <p>Travel with peace of mind—medical &amp; baggage protection from $12.</p>
+            <span class="ad-link">Get Quote &rarr;</span>
+        </div>
+    </aside>
+</div>
+
+<footer class="footer">
+    <p><strong>Costway</strong> &bull; University Team Project (Kamran, Deniz &amp; Nihad) &bull; Java Spring Boot &amp; Thymeleaf</p>
+</footer>
+
+<!-- Subscriptions Modal -->
+<div id="subscriptionsModal" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <h2>Costway Monthly Subscriptions</h2>
+                <p>Choose a plan to unlock live AI, zero ads, and exclusive travel discounts.</p>
+            </div>
+            <button type="button" class="modal-close" onclick="closeSubscriptionsModal()">&times;</button>
+        </div>
+
+        <div id="plan-feedback" class="plan-feedback" style="display:none;"></div>
+
+        <div class="pricing-grid">
+            <div class="card pricing-card">
+                <span class="plan-name">Free Explorer</span>
+                <div class="plan-price">$0 <span>/month</span></div>
+                <ul class="plan-features">
+                    <li>Smart Rule-Based Planner</li>
+                    <li>All 16 Destinations &amp; 15 Currencies</li>
+                    <li>Ad-supported experience</li>
+                </ul>
+                <button type="button" class="btn-outline" onclick="selectPlan('Free Explorer ($0/mo)')">Current Plan</button>
+            </div>
+
+            <div class="card pricing-card featured-plan">
+                <span class="popular-tag">Most Popular</span>
+                <span class="plan-name">Pro Traveler</span>
+                <div class="plan-price">$9.99 <span>/month</span></div>
+                <ul class="plan-features">
+                    <li>Live Gemini AI Itineraries</li>
+                    <li>Zero Ads &amp; PDF Export</li>
+                    <li>Up to 15% Partner Hotel Deals</li>
+                </ul>
+                <button type="button" class="btn-primary btn-small" onclick="selectPlan('Pro Traveler ($9.99/mo)')">Subscribe Monthly</button>
+            </div>
+
+            <div class="card pricing-card">
+                <span class="plan-name">VIP Concierge</span>
+                <div class="plan-price">$24.99 <span>/month</span></div>
+                <ul class="plan-features">
+                    <li>Everything in Pro</li>
+                    <li>24/7 Priority Travel Support</li>
+                    <li>Group &amp; Family Trip Sharing</li>
+                </ul>
+                <button type="button" class="btn-outline" onclick="selectPlan('VIP Concierge ($24.99/mo)')">Choose VIP</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openSubscriptionsModal() {
+        document.getElementById('subscriptionsModal').classList.add('open');
+    }
+    function closeSubscriptionsModal() {
+        document.getElementById('subscriptionsModal').classList.remove('open');
+    }
+    function closeModalOnBackdrop(event) {
+        if (event.target.id === 'subscriptionsModal') {
+            closeSubscriptionsModal();
+        }
+    }
+    function selectPlan(planName) {
+        const box = document.getElementById('plan-feedback');
+        box.style.display = 'block';
+        box.textContent = 'Selected ' + planName + ' subscription!';
+    }
+</script>
+
+</body>
+</html>
